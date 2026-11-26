@@ -408,10 +408,13 @@ pub fn about_button(ui: &mut Ui) -> Response {
 }
 
 /// The Copy button of a code block, filling `rect`: two overlapping sheets,
-/// or a tick for a moment after a copy.
+/// or a tick for a moment after a copy. `rect` lies over the block already
+/// laid out, so the button goes into a child `Ui`: `Ui::put` would move the
+/// parent's cursor back up to it, and the blocks after would overlap.
 pub fn copy_button(ui: &mut Ui, rect: egui::Rect, copied: bool) -> Response {
     use egui::{Rect, Stroke, StrokeKind, pos2, vec2};
-    let response = ui.put(
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+    let response = child.put(
         rect,
         egui::Button::new("").min_size(rect.size()).corner_radius(4),
     );
